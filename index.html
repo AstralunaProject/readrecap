@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-site-verification" content="yTcR1OdZdV4_lwtam9ZzVlUR2B8SpvnOBQgbgxvI_lE">
+  <title>readrecap · Kobo &amp; KOReader reading year in review, private and in your browser</title>
+  <meta name="description" content="Turn your Kobo or KOReader reading stats into a year in review: books finished, hours, pages, streaks and a bookshelf card to share. Free, no login, nothing uploaded.">
+  <meta name="keywords" content="kobo reading stats, koreader statistics, kobo year in review, reading wrapped, ebook reading stats, kobo wrapped, koreader wrapped">
+  <link rel="canonical" href="https://astralunaproject.github.io/readrecap/">
+  <meta name="theme-color" content="#0f1714">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="readrecap · Your reading year, from your own e-reader">
+  <meta property="og:description" content="Kobo and KOReader year in review with books, hours, streaks and a bookshelf card. 100% in your browser.">
+  <meta property="og:url" content="https://astralunaproject.github.io/readrecap/">
+  <meta property="og:image" content="https://astralunaproject.github.io/readrecap/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "readrecap",
+        "url": "https://astralunaproject.github.io/readrecap/",
+        "description": "Reading year in review for Kobo and KOReader: books finished, hours, pages, streaks and a share card, processed entirely in the browser.",
+        "applicationCategory": "LifestyleApplication",
+        "operatingSystem": "Any",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "author": { "@type": "Person", "name": "Overwind", "url": "https://github.com/AstralunaProject" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          { "@type": "Question", "name": "Where is the Kobo database?", "acceptedAnswer": { "@type": "Answer", "text": "Connect the Kobo to a computer with a USB cable. On the KOBOeReader drive, open the hidden .kobo folder and copy KoboReader.sqlite." } },
+          { "@type": "Question", "name": "Where are the KOReader statistics?", "acceptedAnswer": { "@type": "Answer", "text": "In the settings folder of KOReader, as statistics.sqlite3. On a Kobo it is .adds/koreader/settings/statistics.sqlite3; on Android, koreader/settings/statistics.sqlite3." } },
+          { "@type": "Question", "name": "Is my reading history uploaded?", "acceptedAnswer": { "@type": "Answer", "text": "No. The database is opened by your browser on your device. readrecap has no server, no login and no analytics." } }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./"><img src="icon.svg" alt="" width="28" height="28"> readrecap</a>
+    <a class="repo" href="https://github.com/AstralunaProject/readrecap">Source on GitHub</a>
+  </header>
+
+  <main>
+    <section id="start" class="hero">
+      <h1>Your reading year.<br><span>Straight from your e-reader.</span></h1>
+      <p class="lead">Drop the stats file from your Kobo or KOReader and get a year in review: books finished, hours, pages, streaks and a bookshelf card to share. Free, no login, and nothing leaves your device.</p>
+
+      <label id="drop" class="drop">
+        <input id="file" type="file" accept=".sqlite,.sqlite3,.db" multiple>
+        <strong>Drop KoboReader.sqlite or statistics.sqlite3 here</strong>
+        <span>or click to choose. Both at once works too.</span>
+      </label>
+      <p class="or">No e-reader at hand? <button id="demo" type="button" class="link">Try it with sample data</button></p>
+      <p id="status" class="status" aria-live="polite" hidden></p>
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <details class="how">
+        <summary>Where do I find the file?</summary>
+        <div class="how-grid">
+          <div>
+            <h3>Kobo</h3>
+            <ol>
+              <li>Connect the Kobo to a computer with a USB cable and tap <em>Connect</em>.</li>
+              <li>Open the <em>KOBOeReader</em> drive and the hidden <code>.kobo</code> folder. On a Mac press <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>.</kbd> to show it; on Windows, <em>View → Show → Hidden items</em>.</li>
+              <li>Copy <code>KoboReader.sqlite</code> and drop the copy here.</li>
+            </ol>
+            <p class="hint">Kobo stores the time spent per book, not per day, so the calendar and streaks need KOReader.</p>
+          </div>
+          <div>
+            <h3>KOReader</h3>
+            <ol>
+              <li>Open the <code>settings</code> folder of KOReader on the device.</li>
+              <li>On a Kobo it is <code>.adds/koreader/settings/</code>; on Android, <code>koreader/settings/</code>.</li>
+              <li>Copy <code>statistics.sqlite3</code> and drop the copy here.</li>
+            </ol>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section id="review" class="review" hidden>
+      <div class="toolbar">
+        <label>Year <select id="year"></select></label>
+        <button id="reset" type="button" class="link">Load other files</button>
+      </div>
+
+      <p id="note" class="note" hidden></p>
+
+      <div class="numbers">
+        <div><span>Books finished</span><strong id="nBooks"></strong><small id="nCompare"></small></div>
+        <div><span>Time reading</span><strong id="nTime"></strong></div>
+        <div data-dated><span>Pages</span><strong id="nPages"></strong></div>
+        <div data-dated><span>Reading days</span><strong id="nDays"></strong></div>
+        <div data-dated><span>Longest streak</span><strong id="nStreak"></strong></div>
+        <div data-kobo><span>Highlights</span><strong id="nHighlights"></strong></div>
+      </div>
+
+      <div class="panel">
+        <h2>Finished this year</h2>
+        <ol id="books" class="books"></ol>
+      </div>
+
+      <div class="grid">
+        <div class="panel">
+          <h2>Books per month</h2>
+          <div id="months"></div>
+        </div>
+        <div class="panel" data-dated>
+          <h2>When you read</h2>
+          <div id="hours"></div>
+        </div>
+      </div>
+
+      <div class="panel" data-dated>
+        <h2>Every reading day</h2>
+        <div id="calendar"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Highlights of the year</h2>
+        <ul id="highlights" class="list"></ul>
+      </div>
+
+      <div class="panel share">
+        <h2>Share card</h2>
+        <canvas id="card" aria-label="Reading year card"></canvas>
+        <div class="actions">
+          <button id="download" type="button">Download PNG</button>
+          <button id="share" type="button" hidden>Share</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq">
+      <h2>Questions</h2>
+      <details><summary>Is my reading history uploaded anywhere?</summary><p>No. The database is opened by your browser on your device. readrecap has no server, no login and no analytics; the source code is on GitHub.</p></details>
+      <details><summary>How does it know when I finished a KOReader book?</summary><p>KOReader's statistics do not record it, so a book counts as finished on the day you first read its last pages (the last 2%, at least the last two pages).</p></details>
+      <details><summary>Why is the calendar missing for my Kobo?</summary><p>The Kobo database keeps the total time per book, not the days you read it. Finished books, time and highlights still work; for the calendar, streaks and hours of the day, read with KOReader.</p></details>
+      <details><summary>Can I use both files?</summary><p>Yes. Select both: books read in both apps are merged by title and author.</p></details>
+    </section>
+  </main>
+
+  <footer class="bottom">
+    <p>Made by <a href="https://github.com/AstralunaProject">Overwind</a>. MIT licensed. Not affiliated with Kobo, Rakuten or the KOReader project.</p>
+  </footer>
+
+  <script src="vendor/sql-wasm.js"></script>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

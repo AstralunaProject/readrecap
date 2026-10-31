@@ -1,0 +1,21 @@
+{
+  "name": "readrecap",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Your reading year in review from Kobo and KOReader. Books, hours, streaks and share cards, 100% in your browser.",
+  "license": "MIT",
+  "author": "AstralunaProject",
+  "type": "module",
+  "scripts": {
+    "check": "tsc",
+    "test": "TZ=UTC node --test",
+    "vendor": "node -e \"for (const f of ['sql-wasm.js', 'sql-wasm.wasm']) require('node:fs').copyFileSync('node_modules/sql.js/dist/' + f, 'vendor/' + f)\"",
+    "serve": "python3 -m http.server 8000"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/sql.js": "^1.4.9",
+    "sql.js": "1.14.2",
+    "typescript": "^5.9.3"
+  }
+}
