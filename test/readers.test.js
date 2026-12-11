@@ -105,6 +105,42 @@ describe("loadLibraries", () => {
     assert.throws(() => loadLibraries(SQL, [{ name: "photo.jpg", bytes: new Uint8Array([1, 2, 3]) }]), /photo\.jpg could not be opened/);
   });
 
+  test("two KOReader files that reuse the same book ids keep each book's time apart", () => {
+    const phone = database(KOREADER_SCHEMA, `
+      INSERT INTO book (id, title, authors, pages, total_read_time) VALUES (1, 'Piranesi', 'Susanna Clarke', 100, 0), (2, 'Dune', 'Frank Herbert', 600, 0);
+      ${pageViews(1, 1, 10, 100, JAN_10)}
+      ${pageViews(2, 1, 20, 600, FEB_02)}`);
+    const tablet = database(KOREADER_SCHEMA, `
+      INSERT INTO book (id, title, authors, pages, total_read_time) VALUES (1, 'Dune', 'Frank Herbert', 600, 0), (2, 'Emma', 'Jane Austen', 400, 0);
+      ${pageViews(1, 21, 30, 600, FEB_02 + 86400)}
+      ${pageViews(2, 1, 40, 400, FEB_02 + 2 * 86400)}`);
+    const library = loadLibraries(SQL, [
+      { name: "phone.sqlite3", bytes: phone },
+      { name: "tablet.sqlite3", bytes: tablet },
+    ]);
+    /** @param {string} title */
+    const secondsOf = (title) => {
+      const book = library.books.find((b) => b.title === title);
+      return library.readings.filter((r) => r.book === book?.key).reduce((sum, r) => sum + r.seconds, 0);
+    };
+    assert.equal(library.books.length, 3);
+    assert.equal(new Set(library.books.map((b) => b.key)).size, 3);
+    assert.equal(secondsOf("Piranesi"), 10 * 55);
+    assert.equal(secondsOf("Dune"), 50 * 55);
+    assert.equal(secondsOf("Emma"), 40 * 55);
+    assert.equal(library.readings.length, 100);
+  });
+
+  test("the same page view found in two synced files counts once", () => {
+    const once = loadLibraries(SQL, [{ name: "a.sqlite3", bytes: koreaderBytes() }]);
+    const twice = loadLibraries(SQL, [
+      { name: "a.sqlite3", bytes: koreaderBytes() },
+      { name: "b.sqlite3", bytes: koreaderBytes() },
+    ]);
+    assert.equal(twice.readings.length, once.readings.length);
+    assert.equal(twice.books.length, once.books.length);
+  });
+
   test("merge keeps readings pointing at the surviving book", () => {
     const book = { title: "A", author: "B", pages: 1, source: /** @type {const} */ ("koreader"), started: 5, finished: null, lastRead: 5, seconds: 1 };
     const merged = merge([
